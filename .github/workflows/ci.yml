@@ -1,0 +1,72 @@
+name: ReFind CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Pytest + Coverage)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: src/backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run Pytest with branch coverage
+        run: uv run pytest --cov=app --cov-branch --cov-report=term-missing
+
+  frontend:
+    name: Frontend (Build + Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if frontend exists
+        id: check_fe
+        working-directory: .
+        run: |
+          if [ -f "src/frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.check_fe.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install dependencies
+        if: steps.check_fe.outputs.exists == 'true'
+        run: npm ci
+
+      - name: Build frontend
+        if: steps.check_fe.outputs.exists == 'true'
+        run: npm run build
+
+      - name: Run Vitest
+        if: steps.check_fe.outputs.exists == 'true'
+        run: npx vitest run
