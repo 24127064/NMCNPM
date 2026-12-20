@@ -3,7 +3,12 @@ from fastapi import APIRouter, Depends, Query
 from app.auth import get_current_user
 from app.repository import get_repo
 from app.schemas import (
-    CreateReportOut, ReportIn, ReportList, ReportOut, ReportPage, SuggestionList,
+    CreateReportOut,
+    ReportIn,
+    ReportList,
+    ReportOut,
+    ReportPage,
+    SuggestionList,
 )
 from app.services import matching, reports
 

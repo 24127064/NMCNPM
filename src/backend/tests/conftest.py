@@ -1,5 +1,5 @@
 """Test setup: in-memory repo + fake auth. Act as a user by sending the X-Test-Uid header."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi import Request
@@ -48,7 +48,7 @@ def report_body(**overrides) -> dict:
         "category": "Electronics",
         "location": "Building I",
         "color": "Black",
-        "date": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+        "date": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
         "photo_url": "https://example.com/calc.jpg",
         "verification_question": "What sticker is on the back?",
         "verification_answer": "Blue Doraemon sticker",

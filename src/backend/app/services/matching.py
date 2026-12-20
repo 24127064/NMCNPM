@@ -51,7 +51,10 @@ def find_matches(repo, reports: list[dict]) -> list[dict]:
             s, matched = score(r, c)
             if s < MATCH_MIN_SCORE or s <= best.get(c["report_id"], {}).get("similarity_score", -1):
                 continue
-            lost_id, found_id = (r["report_id"], c["report_id"]) if r["type"] == "Lost" else (c["report_id"], r["report_id"])
+            if r["type"] == "Lost":
+                lost_id, found_id = r["report_id"], c["report_id"]
+            else:
+                lost_id, found_id = c["report_id"], r["report_id"]
             best[c["report_id"]] = {
                 "match_id": f"{lost_id}_{found_id}",
                 "report_id": c["report_id"],
