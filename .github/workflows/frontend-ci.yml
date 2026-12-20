@@ -1,38 +1,18 @@
-name: ReFind CI
+name: Frontend CI
 
 on:
   push:
     branches: [main, "feature/**"]
+    paths:
+      - "src/frontend/**"
+      - ".github/workflows/frontend-ci.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "src/frontend/**"
+      - ".github/workflows/frontend-ci.yml"
 
 jobs:
-  backend:
-    name: Backend (Pytest + Coverage)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/backend
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-          cache-dependency-glob: src/backend/uv.lock
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Lint with Ruff
-        run: uv run ruff check app tests
-
-      - name: Run Pytest with branch coverage
-        run: uv run pytest --cov=app --cov-branch --cov-report=term-missing
-
   frontend:
     name: Frontend (Build + Vitest)
     runs-on: ubuntu-latest
