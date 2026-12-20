@@ -1,5 +1,5 @@
 """All request/response models, enums and time helpers in one place."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -16,13 +16,13 @@ Location = Literal[
 
 # ---- Time helpers (timestamps are stored as ISO-8601 UTC strings) ----
 def now_iso() -> str:
-    return to_iso(datetime.now(timezone.utc))
+    return to_iso(datetime.now(UTC))
 
 
 def to_iso(dt: datetime) -> str:
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 # ---- Auth ----
@@ -55,8 +55,8 @@ class ReportIn(BaseModel):
     @classmethod
     def not_in_future(cls, v: datetime):
         if v.tzinfo is None:
-            v = v.replace(tzinfo=timezone.utc)
-        if v > datetime.now(timezone.utc):
+            v = v.replace(tzinfo=UTC)
+        if v > datetime.now(UTC):
             raise ValueError("date must not be in the future")
         return v
 
