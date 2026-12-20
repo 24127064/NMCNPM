@@ -19,8 +19,8 @@ def get_token_user(creds: HTTPAuthorizationCredentials | None = Depends(_bearer)
         if not firebase_admin._apps:
             firebase_admin.initialize_app()
         decoded = fb_auth.verify_id_token(creds.credentials)
-    except Exception:
-        raise AppError(401, "Invalid or expired token")
+    except Exception:  # any verification failure (bad signature, expired, no credentials) means 401
+        raise AppError(401, "Invalid or expired token") from None
     return {"uid": decoded["uid"], "email": decoded.get("email", "")}
 
 
