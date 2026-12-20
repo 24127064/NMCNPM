@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: refind-backend
+    runtime: python
+    rootDir: src/backend
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Upload the service-account JSON as a Secret File named refind-sa-key.json in the Render dashboard.
+      # Render mounts secret files at /etc/secrets/<filename>.
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/refind-sa-key.json
