@@ -12,9 +12,23 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "pytest-cov>=5",
     "httpx>=0.27",
+    "ruff>=0.6",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# B008: FastAPI's Depends()/Query() in argument defaults is the documented way to declare dependencies.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Compact one-line asserts are easier to read in tests.
+"tests/*" = ["E501"]
