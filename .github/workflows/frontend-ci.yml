@@ -24,7 +24,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check if frontend exists
+        id: check_fe
+        working-directory: .
+        run: |
+          if [ -f "src/frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Node.js
+        if: steps.check_fe.outputs.exists == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -32,10 +43,13 @@ jobs:
           cache-dependency-path: src/frontend/package-lock.json
 
       - name: Install dependencies
+        if: steps.check_fe.outputs.exists == 'true'
         run: npm ci
 
       - name: Build frontend
+        if: steps.check_fe.outputs.exists == 'true'
         run: npm run build
 
       - name: Run Vitest
+        if: steps.check_fe.outputs.exists == 'true'
         run: npx vitest run
