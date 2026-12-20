@@ -2,9 +2,9 @@
 
 Weights and threshold live in app/config.py.
 """
-from abc import ABC, abstractmethod
 import re
 import unicodedata
+from abc import ABC, abstractmethod
 
 from app.config import MATCH_MAX_RESULTS, MATCH_MIN_SCORE, MATCH_WEIGHTS
 

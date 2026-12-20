@@ -1,5 +1,5 @@
 """Automated backend tests mapped to PA4 Auth, Report & Security test cases (TC-01..TC-25, TC-55)."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from conftest import as_user, lost_body, report_body
 
@@ -63,7 +63,7 @@ def test_tc15_lost_report_empty_required_fields_rejected(client):
 def test_tc16_item_date_today_accepted_future_rejected(client):
     """TC-16: Item date today is accepted; tomorrow (future) is rejected with 422."""
     h = as_user("alice")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     r_today = client.post(f"{API}/reports", json=lost_body(date=now.isoformat()), headers=h)
     assert r_today.status_code == 201
 
