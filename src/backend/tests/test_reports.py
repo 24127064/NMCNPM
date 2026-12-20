@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from conftest import as_user, lost_body, report_body
 
@@ -39,7 +39,7 @@ def test_create_requires_login(client):
 
 def test_validation_errors(client):
     h = as_user("alice")
-    future = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
+    future = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     for bad in (
         report_body(photo_url=None),                       # Found needs photo
         report_body(verification_answer=None),             # Found needs answer

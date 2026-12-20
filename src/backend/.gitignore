@@ -5,3 +5,5 @@ __pycache__/
 serviceAccount*.json
 *-firebase-adminsdk-*.json
 .idea/
+.coverage
+.ruff_cache/

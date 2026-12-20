@@ -16,7 +16,8 @@ class AppError(Exception):
 
 
 def _body(status: int, code: str, message: str, details: dict | None = None):
-    return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details or {}}})
+    content = {"error": {"code": code, "message": message, "details": details or {}}}
+    return JSONResponse(status_code=status, content=content)
 
 
 def register_error_handlers(app: FastAPI) -> None:
