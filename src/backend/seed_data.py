@@ -61,8 +61,10 @@ def extract_keywords(title: str, description: str) -> list[str]:
     return sorted(set(t for t in tokens if len(t) >= 2))
 
 
-def days_ago(n: int, hours: int = 0) -> datetime:
-    return NOW - timedelta(days=n, hours=hours)
+def days_ago(n: int, hours: int = 0) -> str:
+    # Same ISO-8601 UTC string format the API writes (app.schemas.to_iso). The API models
+    # declare these fields as str, so Firestore Timestamp values would make it answer HTTP 500.
+    return (NOW - timedelta(days=n, hours=hours)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 # ---------------------------------------------------------------------------
@@ -118,12 +120,12 @@ def build_report(
     category: str,
     location: str,
     color: str,
-    incident_date: datetime,
+    incident_date: str,
     status: str = "Available",
     photo_url: str | None = None,
     verification_question: str | None = None,
     verification_answer: str | None = None,
-    created_at: datetime | None = None,
+    created_at: str | None = None,
 ) -> dict:
     ts = created_at or incident_date
     return {

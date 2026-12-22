@@ -30,8 +30,13 @@ def get_report(repo, report_id: str) -> dict:
 
 
 def list_available(repo, page: int, size: int, q: str | None, **filters) -> dict:
+    return list_reports(repo, page, size, q, **{**filters, "status": "Available"})
+
+
+def list_reports(repo, page: int, size: int, q: str | None, **filters) -> dict:
+    """Search + equality filters (including status) + newest-first pagination."""
     eq = {k: v for k, v in filters.items() if v}
-    items = repo.query("reports", status="Available", **eq)
+    items = repo.query("reports", **eq)
     if q:
         words = tokenize(q)
         items = [
