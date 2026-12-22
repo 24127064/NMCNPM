@@ -342,6 +342,11 @@ Admin duyệt (`"Approved"`) hoặc từ chối (`"Rejected"`) một yêu cầu 
 
 *Tất cả endpoint dưới `/api/v1/admin/*` đều yêu cầu `role == "Admin"` qua `BackendAuthGuard.requireRole("Admin")` (trả `403 Forbidden` với `Student`).*
 
+### `GET /api/v1/admin/reports`
+Admin xem **tất cả** bài đăng ở mọi trạng thái (`FR-13`, màn hình S09 & S11). Khác với `GET /api/v1/reports` (chỉ trả `"Available"`).
+* **Query Parameters:** `page` (default `1`), `size` (default `20`, max `100`), `q`, `status` (`"Available"` | `"Awaiting Pickup"` | `"Closed"`, optional), `type`, `category`, `location`, `color`.
+* **Response `200 OK`:** Cùng định dạng phân trang với `GET /api/v1/reports` (`items`, `page`, `size`, `total_items`, `total_pages`), sắp xếp mới nhất trước, không có `verification_answer`.
+
 ### `PATCH /api/v1/admin/reports/{report_id}/status`
 Admin cập nhật trạng thái bài đăng (`FR-13`).
 * **Request Body:**
@@ -399,6 +404,7 @@ Admin ghi nhận đã bàn giao đồ vật thực tế cho chủ nhân (`FR-14`
 | **Claim** | `POST` | `/api/v1/reports/{report_id}/claims` | Student | FR-11, DR-03 |
 | **Claim** | `GET` | `/api/v1/claims` | Student / Admin | FR-12, NFR-06 |
 | **Claim** | `PATCH` | `/api/v1/claims/{claim_id}/review` | Admin | FR-12, DR-04 |
+| **Admin** | `GET` | `/api/v1/admin/reports` | Admin | FR-13 |
 | **Admin** | `PATCH` | `/api/v1/admin/reports/{report_id}/status` | Admin | FR-13 |
 | **Admin** | `DELETE` | `/api/v1/admin/reports/{report_id}` | Admin | FR-13 |
 | **Admin** | `POST` | `/api/v1/admin/claims/{claim_id}/return` | Admin | FR-14 |

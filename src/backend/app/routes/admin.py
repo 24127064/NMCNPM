@@ -1,11 +1,29 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.auth import require_admin
 from app.repository import get_repo
-from app.schemas import ReportOut, ReturnIn, StatusIn, now_iso
+from app.schemas import ReportOut, ReportPage, ReportStatus, ReturnIn, StatusIn, now_iso
 from app.services import claims, reports
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
+
+
+@router.get("/reports", response_model=ReportPage)
+def list_all_reports(
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
+    q: str | None = None,
+    status: ReportStatus | None = None,
+    type: str | None = None,
+    category: str | None = None,
+    location: str | None = None,
+    color: str | None = None,
+    repo=Depends(get_repo),
+):
+    """Every report whatever its status, for the admin screens S09/S11 (FR-13, FR-14)."""
+    return reports.list_reports(
+        repo, page, size, q, status=status, type=type, category=category, location=location, color=color
+    )
 
 
 @router.patch("/reports/{report_id}/status", response_model=ReportOut)
